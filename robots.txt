@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://titangrouptech.com.br/sitemap.xml
