@@ -7,7 +7,7 @@
 
   /* ---------- Configuração (altere aqui telefone/e-mail do formulário) ---------- */
   var CONFIG = {
-    email: 'marcelo.filgueiras@outlook.com',
+    email: 'comercial@titangrouptech.com.br',
     whatsapp: '5511976239215',
     form: {
       // 'mailto'  = abre o aplicativo de e-mail do visitante (versão atual, estática)
