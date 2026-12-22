@@ -279,4 +279,82 @@
       (submitHandlers[CONFIG.form.mode] || submitHandlers.mailto)(readData());
     });
   }
+
+  /* ---------- TITAN EXPRESS: pedido de ajuda pelo WhatsApp ---------- */
+  var exForm = $('#form-express');
+  if (exForm) {
+    var exBtn = $('#ex-enviar');
+    var exStatus = $('#ex-status');
+    var exProblema = $('#ex-problema');
+    var exNome = $('#ex-nome');
+    var exLocal = $('#ex-local');
+    var exHorario = $('#ex-horario');
+
+    var exTipo = function () {
+      var r = $('input[name="ex-tipo"]:checked', exForm);
+      return r ? r.value : 'Não sei qual preciso';
+    };
+    var exMensagem = function () {
+      var t = exTipo();
+      return [
+        'Olá! Preciso de suporte técnico pela TITAN EXPRESS.',
+        '',
+        'Meu problema é:',
+        exProblema.value || 'Não informado',
+        '',
+        'Tipo de atendimento:',
+        t === 'Não sei qual preciso' ? 'Não sei qual preciso (gostaria de orientação)' : t,
+        '',
+        'Minha localização:',
+        exLocal.value.trim() || 'Não informada',
+        '',
+        'Meu nome: ' + (exNome.value.trim() || 'Não informado'),
+        'Melhor horário: ' + (exHorario.value.trim() || 'Não informado'),
+        '',
+        'Gostaria de verificar a disponibilidade e receber um orçamento.'
+      ].join('\n');
+    };
+    var exAtualiza = function () {
+      exBtn.setAttribute('href', 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(exMensagem()));
+    };
+    var exErro = function (id, msg, el) {
+      var e = $('#erro-' + id);
+      if (e) { e.textContent = msg; }
+      if (msg) { el.setAttribute('aria-invalid', 'true'); } else { el.removeAttribute('aria-invalid'); }
+    };
+
+    ['input', 'change'].forEach(function (ev) { exForm.addEventListener(ev, exAtualiza); });
+    exAtualiza();
+
+    $$('.ex-pick').forEach(function (b) {
+      b.addEventListener('click', function () {
+        exProblema.value = b.getAttribute('data-problema');
+        if (b.getAttribute('data-tipo') === 'presencial') { $('#ex-tipo-presencial').checked = true; }
+        exErro('ex-problema', '', exProblema);
+        exAtualiza();
+        var alvo = $('#express-solicitar');
+        if (alvo) { alvo.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' }); }
+        window.setTimeout(function () { exNome.focus({ preventScroll: true }); }, prefersReducedMotion.matches ? 0 : 450);
+      });
+    });
+
+    exBtn.addEventListener('click', function (e) {
+      var ok = true;
+      var primeiro = null;
+      exErro('ex-problema', '', exProblema); exErro('ex-nome', '', exNome); exErro('ex-local', '', exLocal);
+      if (!exProblema.value) { exErro('ex-problema', 'Selecione o problema.', exProblema); ok = false; primeiro = primeiro || exProblema; }
+      if (exNome.value.trim().length < 2) { exErro('ex-nome', 'Informe seu nome.', exNome); ok = false; primeiro = primeiro || exNome; }
+      if (exTipo() === 'Presencial' && !exLocal.value.trim()) { exErro('ex-local', 'Para atendimento presencial, informe a cidade ou o bairro.', exLocal); ok = false; primeiro = primeiro || exLocal; }
+      if (!ok) {
+        e.preventDefault();
+        exStatus.textContent = 'Corrija os campos destacados e tente novamente.';
+        exStatus.className = 'form-status is-error';
+        if (primeiro) { primeiro.focus(); }
+        return;
+      }
+      exAtualiza();
+      exStatus.textContent = 'Abrindo o WhatsApp com a sua mensagem. Envie por lá para falarmos sobre diagnóstico, orçamento e disponibilidade.';
+      exStatus.className = 'form-status is-ok';
+    });
+  }
 })();
