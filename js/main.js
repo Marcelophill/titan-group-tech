@@ -81,27 +81,7 @@
     });
   }
 
-  /* ---------- Indicador de navegação (seção atual) ---------- */
-  var navLinks = $$('.nav-list a');
-  var byId = {};
-  navLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-
-  function setActive(id) {
-    navLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
-    if (byId[id]) { byId[id].setAttribute('aria-current', 'location'); }
-  }
-
-  if ('IntersectionObserver' in window) {
-    var sectionObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { setActive(entry.target.id); }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-    Object.keys(byId).forEach(function (id) {
-      var sec = document.getElementById(id);
-      if (sec) { sectionObserver.observe(sec); }
-    });
-  }
+  /* A página atual é marcada no menu pelo próprio HTML (aria-current="page"). */
 
   /* ---------- Animações discretas de entrada ---------- */
   var revealItems = $$('.reveal');

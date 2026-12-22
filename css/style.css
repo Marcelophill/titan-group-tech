@@ -602,3 +602,34 @@ button.btn-card { font: inherit; font-weight: 700; cursor: pointer; border: 2px 
 .express-notes { margin: 0 0 4px; }
 .express-safe { margin-top: 18px; }
 @media (max-width: 640px) { .express-band .btn { width: 100%; } }
+
+/* ==========================================================
+   Atualização: site em várias páginas
+   ========================================================== */
+.container.narrow { max-width: 860px; }
+.cta-center { text-align: center; }
+.cta-center .section-sub { margin-left: auto; margin-right: auto; }
+.hero.hero-compact { padding: clamp(44px, 6vw, 76px) 0 clamp(48px, 6vw, 84px); }
+.page-hero {
+  color: var(--white); padding: clamp(44px, 6vw, 76px) 0;
+  background:
+    radial-gradient(800px 380px at 88% 0%, rgba(20, 121, 246, .26), transparent 60%),
+    radial-gradient(600px 320px at 0% 100%, rgba(0, 216, 195, .13), transparent 60%),
+    var(--navy);
+}
+.page-hero h1 { color: var(--white); font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: .4em; }
+.page-hero .lead { max-width: 62ch; color: var(--on-dark-muted); font-size: clamp(1.02rem, 1.7vw, 1.2rem); }
+.page-hero .hero-actions { margin-top: 26px; }
+.cards.cards-4 { grid-template-columns: repeat(4, 1fr); }
+.diff-grid.diff-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.nav-list a[aria-current="page"] { color: var(--turq); }
+.legal h2 { margin-bottom: .2em; }
+.legal h3 { margin: 1.8em 0 .4em; font-size: 1.15rem; }
+.legal ul { margin: .5em 0 1em 1.2em; padding: 0; list-style: disc; }
+.legal li { margin-bottom: .4em; }
+.legal p, .legal li { max-width: 72ch; }
+@media (max-width: 1100px) { .cards.cards-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) { .diff-grid.diff-grid-3 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .cards.cards-4 { grid-template-columns: 1fr; } .page-hero .hero-actions .btn { width: 100%; } }
+.nav-list a[aria-current="page"]::after { transform: scaleX(1); }
+@media (max-width: 900px) { .js .nav-list a[aria-current="page"] { color: var(--turq); } }
