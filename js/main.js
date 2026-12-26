@@ -8,7 +8,6 @@
   /* ---------- Configuração (altere aqui telefone/e-mail do formulário) ---------- */
   var CONFIG = {
     email: 'comercial@titangrouptech.com.br',
-    whatsapp: '5511976239215',
     form: {
       // 'mailto'  = abre o aplicativo de e-mail do visitante (versão atual, estática)
       // 'backend' = futuro: enviar para um servidor ou serviço de formulários
@@ -197,14 +196,14 @@
     mailto: function (data) {
       var url = buildMailto(data);
       if (url.length > CONFIG.maxMailtoLength) {
-        setStatus('Sua mensagem ficou longa demais para o e-mail automático. Resuma o texto ou fale pelo WhatsApp.', 'error');
+        setStatus('Sua mensagem ficou longa demais para o e-mail automático. Resuma o texto ou escreva direto para ' + CONFIG.email + '.', 'error');
         setError('mensagem', 'Reduza o tamanho da mensagem.');
         $('#mensagem').focus();
         return;
       }
       openMailClient(url);
       setStatus('Abrindo o seu aplicativo de e-mail… Confirme o envio por lá. Se nada abrir, escreva para ' +
-        CONFIG.email + ' ou fale pelo WhatsApp.', 'ok');
+        CONFIG.email + '.', 'ok');
     },
     // Futuro: ative com CONFIG.form.mode = 'backend' e preencha CONFIG.form.endpoint
     backend: function (data) {
@@ -222,7 +221,7 @@
         setStatus('Mensagem enviada com sucesso. Obrigado pelo contato!', 'ok');
         form.reset();
       }).catch(function () {
-        setStatus('Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.', 'error');
+        setStatus('Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.', 'error');
       });
     }
   };
@@ -260,7 +259,50 @@
     });
   }
 
-  /* ---------- TITAN EXPRESS: pedido de ajuda pelo WhatsApp ---------- */
+  /* ---------- Pré-preenchimento vindo dos botões do site (?assunto=...) ---------- */
+  /*PREFILL-START*/
+  function mapAssunto(assunto, opcoes) {
+    var baixo = assunto.toLowerCase();
+    var texto = assunto.replace(/^Ol\u00e1!\s*/i, '').replace(/^Conheci a TITAN GROUP TECH pelo site e\s*/i, '');
+    texto = texto.charAt(0).toUpperCase() + texto.slice(1);
+    var achada = '';
+    opcoes.forEach(function (o) {
+      var t = o.toLowerCase();
+      if (t && baixo.indexOf(t) !== -1 && o.length > achada.length) { achada = o; }
+    });
+    function porTexto(alvo) {
+      for (var i = 0; i < opcoes.length; i++) {
+        if (opcoes[i].toLowerCase() === alvo.toLowerCase()) { return opcoes[i]; }
+      }
+      return '';
+    }
+    if (!achada) {
+      var plano = baixo.match(/plano titan (essential|business|premium)/);
+      if (plano) { achada = porTexto('Suporte mensal: plano Titan ' + plano[1].charAt(0).toUpperCase() + plano[1].slice(1)); }
+    }
+    if (!achada && /mensal|planos de suporte/.test(baixo)) { achada = porTexto('Suporte mensal: ainda n\u00e3o sei qual plano'); }
+    if (!achada && /rollout|migra/.test(baixo)) { achada = porTexto('Rollout e migra\u00e7\u00e3o de computadores corporativos'); }
+    if (!achada && /service desk/.test(baixo)) { achada = porTexto('TITAN Service Desk'); }
+    return { texto: texto, servico: achada };
+  }
+  /*PREFILL-END*/
+
+  if (form) {
+    var assunto = '';
+    try { assunto = new URLSearchParams(window.location.search).get('assunto') || ''; } catch (err) { assunto = ''; }
+    assunto = assunto.trim().slice(0, 300);
+    if (assunto) {
+      var campoServico = $('#servico');
+      var opcoes = $$('option', campoServico).map(function (o) { return o.textContent.trim(); }).filter(function (t) { return t && t.indexOf('Selecione') !== 0; });
+      var pre = mapAssunto(assunto, opcoes);
+      $('#mensagem').value = pre.texto;
+      if (pre.servico) {
+        $$('option', campoServico).forEach(function (o) { if (o.textContent.trim() === pre.servico) { campoServico.value = o.value; } });
+      }
+    }
+  }
+
+  /* ---------- TITAN EXPRESS: pedido de ajuda por e-mail ---------- */
   var exForm = $('#form-express');
   if (exForm) {
     var exBtn = $('#ex-enviar');
@@ -286,16 +328,18 @@
         t === 'Não sei qual preciso' ? 'Não sei qual preciso (gostaria de orientação)' : t,
         '',
         'Minha localização:',
-        exLocal.value.trim() || 'Não informada',
+        exLocal.value.trim().slice(0, 200) || 'Não informada',
         '',
-        'Meu nome: ' + (exNome.value.trim() || 'Não informado'),
-        'Melhor horário: ' + (exHorario.value.trim() || 'Não informado'),
+        'Meu nome: ' + (exNome.value.trim().slice(0, 120) || 'Não informado'),
+        'Melhor horário: ' + (exHorario.value.trim().slice(0, 200) || 'Não informado'),
         '',
         'Gostaria de verificar a disponibilidade e receber um orçamento.'
       ].join('\n');
     };
     var exAtualiza = function () {
-      exBtn.setAttribute('href', 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(exMensagem()));
+      var assuntoEx = 'Suporte TITAN EXPRESS - ' + (exProblema.value || 'pedido de ajuda');
+      var corpoEx = exMensagem().replace(/\n/g, '\r\n');
+      exBtn.setAttribute('href', 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(assuntoEx) + '&body=' + encodeURIComponent(corpoEx));
     };
     var exErro = function (id, msg, el) {
       var e = $('#erro-' + id);
@@ -333,7 +377,7 @@
         return;
       }
       exAtualiza();
-      exStatus.textContent = 'Abrindo o WhatsApp com a sua mensagem. Envie por lá para falarmos sobre diagnóstico, orçamento e disponibilidade.';
+      exStatus.textContent = 'Abrindo o seu aplicativo de e-mail com a mensagem pronta. Confirme o envio por lá. Se nada abrir, escreva para ' + CONFIG.email + '.';
       exStatus.className = 'form-status is-ok';
     });
   }
