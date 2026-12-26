@@ -1,6 +1,6 @@
 /* ==========================================================
    TITAN GROUP TECH - Comportamento do site
-   Sem dependências externas e sem backend. A medição de visitas é anônima (Cloudflare Web Analytics, no HTML).
+   Sem dependências externas. Os formulários enviam a mensagem direto ao e-mail comercial pelo serviço FormSubmit. A medição de visitas é anônima (Cloudflare Web Analytics, no HTML).
    ========================================================== */
 (function () {
   'use strict';
@@ -9,10 +9,10 @@
   var CONFIG = {
     email: 'comercial@titangrouptech.com.br',
     form: {
-      // 'mailto'  = abre o aplicativo de e-mail do visitante (versão atual, estática)
-      // 'backend' = futuro: enviar para um servidor ou serviço de formulários
-      mode: 'mailto',
-      endpoint: null // exemplo futuro: 'https://seu-servico.exemplo/enviar'
+      // 'backend' = envia direto pelo serviço de formulários (FormSubmit) para o e-mail comercial
+      // 'mailto'  = abre o aplicativo de e-mail do visitante (alternativa)
+      mode: 'backend',
+      endpoint: 'https://formsubmit.co/ajax/comercial@titangrouptech.com.br'
     },
     maxMailtoLength: 1900 // limite seguro de tamanho para links mailto
   };
@@ -98,7 +98,7 @@
     revealItems.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  /* ---------- Formulário de contato (versão estática: mailto) ---------- */
+  /* ---------- Formulário de contato (envio direto) ---------- */
   var form = $('#form-contato');
   var status = $('#form-status');
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -205,26 +205,48 @@
       setStatus('Abrindo o seu aplicativo de e-mail… Confirme o envio por lá. Se nada abrir, escreva para ' +
         CONFIG.email + '.', 'ok');
     },
-    // Futuro: ative com CONFIG.form.mode = 'backend' e preencha CONFIG.form.endpoint
+    // Envio direto pelo serviço de formulários (FormSubmit), sem abrir o aplicativo de e-mail
     backend: function (data) {
-      if (!CONFIG.form.endpoint) {
-        setStatus('O envio pelo servidor ainda não foi configurado.', 'error');
-        return;
-      }
+      var btn = form.querySelector('button[type="submit"]');
+      var honey = form.querySelector('input[name="_honey"]');
+      if (honey && honey.value) { return; } // robô: ignora em silêncio
       setStatus('Enviando…', '');
-      window.fetch(CONFIG.form.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) { throw new Error('HTTP ' + r.status); }
-        setStatus('Mensagem enviada com sucesso. Obrigado pelo contato!', 'ok');
+      if (btn) { btn.disabled = true; }
+      postJson({
+        _subject: 'Orçamento pelo site - ' + data.servico,
+        _template: 'table',
+        _captcha: 'false',
+        name: data.nome,
+        email: data.email,
+        empresa: data.empresa || 'Não informada',
+        telefone: data.telefone || 'Não informado',
+        servico: data.servico,
+        mensagem: data.mensagem
+      }).then(function () {
+        setStatus('Mensagem enviada com sucesso! Responderemos pelo e-mail informado.', 'ok');
         form.reset();
       }).catch(function () {
         setStatus('Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.', 'error');
+      }).then(function () {
+        if (btn) { btn.disabled = false; }
       });
     }
   };
+
+  // Envia um JSON ao serviço de formulários e confirma que ele aceitou
+  function postJson(payload) {
+    return window.fetch(CONFIG.form.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    }).then(function (j) {
+      if (!(j && (j.success === true || j.success === 'true'))) { throw new Error('recusado'); }
+      return j;
+    });
+  }
 
   if (form) {
     Object.keys(rules).forEach(function (name) {
@@ -255,7 +277,7 @@
         fieldParts(firstInvalid).el.focus();
         return;
       }
-      (submitHandlers[CONFIG.form.mode] || submitHandlers.mailto)(readData());
+      (submitHandlers[CONFIG.form.mode] || submitHandlers.backend)(readData());
     });
   }
 
@@ -302,7 +324,7 @@
     }
   }
 
-  /* ---------- TITAN EXPRESS: pedido de ajuda por e-mail ---------- */
+  /* ---------- TITAN EXPRESS: pedido de ajuda (envio direto) ---------- */
   var exForm = $('#form-express');
   if (exForm) {
     var exBtn = $('#ex-enviar');
@@ -336,11 +358,7 @@
         'Gostaria de verificar a disponibilidade e receber um orçamento.'
       ].join('\n');
     };
-    var exAtualiza = function () {
-      var assuntoEx = 'Suporte TITAN EXPRESS - ' + (exProblema.value || 'pedido de ajuda');
-      var corpoEx = exMensagem().replace(/\n/g, '\r\n');
-      exBtn.setAttribute('href', 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(assuntoEx) + '&body=' + encodeURIComponent(corpoEx));
-    };
+    var exAtualiza = function () {};
     var exErro = function (id, msg, el) {
       var e = $('#erro-' + id);
       if (e) { e.textContent = msg; }
@@ -363,6 +381,7 @@
     });
 
     exBtn.addEventListener('click', function (e) {
+      e.preventDefault();
       var ok = true;
       var primeiro = null;
       exErro('ex-problema', '', exProblema); exErro('ex-nome', '', exNome); exErro('ex-local', '', exLocal);
@@ -370,15 +389,37 @@
       if (exNome.value.trim().length < 2) { exErro('ex-nome', 'Informe seu nome.', exNome); ok = false; primeiro = primeiro || exNome; }
       if (exTipo() === 'Presencial' && !exLocal.value.trim()) { exErro('ex-local', 'Para atendimento presencial, informe a cidade ou o bairro.', exLocal); ok = false; primeiro = primeiro || exLocal; }
       if (!ok) {
-        e.preventDefault();
         exStatus.textContent = 'Corrija os campos destacados e tente novamente.';
         exStatus.className = 'form-status is-error';
         if (primeiro) { primeiro.focus(); }
         return;
       }
-      exAtualiza();
-      exStatus.textContent = 'Abrindo o seu aplicativo de e-mail com a mensagem pronta. Confirme o envio por lá. Se nada abrir, escreva para ' + CONFIG.email + '.';
-      exStatus.className = 'form-status is-ok';
+      var honeyEx = exForm.querySelector('input[name="_honey"]');
+      if (honeyEx && honeyEx.value) { return; }
+      exStatus.textContent = 'Enviando…';
+      exStatus.className = 'form-status';
+      exBtn.disabled = true;
+      postJson({
+        _subject: 'Suporte TITAN EXPRESS - ' + exProblema.value,
+        _template: 'table',
+        _captcha: 'false',
+        name: exNome.value.trim().slice(0, 120),
+        problema: exProblema.value,
+        tipo_de_atendimento: exTipo(),
+        cidade_ou_bairro: exLocal.value.trim().slice(0, 200) || 'Não informada',
+        melhor_horario: exHorario.value.trim().slice(0, 200) || 'Não informado',
+        mensagem: exMensagem()
+      }).then(function () {
+        exStatus.textContent = 'Pedido enviado com sucesso! A TITAN entrará em contato para verificar a disponibilidade.';
+        exStatus.className = 'form-status is-ok';
+        exForm.reset();
+        exAtualiza();
+      }).catch(function () {
+        exStatus.textContent = 'Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.';
+        exStatus.className = 'form-status is-error';
+      }).then(function () {
+        exBtn.disabled = false;
+      });
     });
   }
 })();

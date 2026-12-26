@@ -116,9 +116,10 @@
 
         <div class="form-card reveal">
           <h3 id="form-titulo">Solicite um orçamento</h3>
-          <p class="form-intro">Preencha os dados abaixo. Ao enviar, o seu aplicativo de e-mail será aberto com a mensagem pronta: <strong>é preciso confirmar o envio por lá</strong>.</p>
+          <p class="form-intro">Preencha os dados abaixo e clique em <strong>Enviar</strong>. A sua mensagem chega direto à nossa equipe e respondemos pelo e-mail informado.</p>
 
           <form id="form-contato" novalidate aria-labelledby="form-titulo">
+            <input type="text" name="_honey" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="field">
               <label for="nome">Nome <span class="req" aria-hidden="true">*</span></label>
               <input id="nome" name="nome" type="text" autocomplete="name" required aria-describedby="erro-nome" maxlength="120">
@@ -178,9 +179,9 @@
               <p class="field-error" id="erro-mensagem"></p>
             </div>
 
-            <p class="form-legend">Veja como tratamos seus dados na <a href="politica-privacidade.html">Política de Privacidade</a>.<br><span aria-hidden="true">*</span> Campos obrigatórios. Seus dados não são enviados a nenhum servidor: ficam apenas na mensagem de e-mail que você mesmo confirma.</p>
+            <p class="form-legend">Veja como tratamos seus dados na <a href="politica-privacidade.html">Política de Privacidade</a>.<br><span aria-hidden="true">*</span> Campos obrigatórios. Ao enviar, sua mensagem é encaminhada ao nosso e-mail por um serviço de formulários, conforme a Política de Privacidade.</p>
 
-            <button class="btn btn-dark btn-block" type="submit">Preparar e-mail</button>
+            <button class="btn btn-dark btn-block" type="submit">Enviar</button>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>

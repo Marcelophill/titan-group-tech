@@ -224,8 +224,8 @@
           </li>
           <li class="step reveal">
             <span class="step-num" aria-hidden="true">4</span>
-            <h4><span class="visually-hidden">Etapa 4: </span>Preparamos o e-mail</h4>
-            <p>O seu aplicativo de e-mail abre com a mensagem pronta e as suas informações. É só confirmar o envio.</p>
+            <h4><span class="visually-hidden">Etapa 4: </span>Enviamos o seu pedido</h4>
+            <p>Ao clicar em enviar, o seu pedido chega direto à nossa equipe, com as informações que você preencheu.</p>
           </li>
           <li class="step reveal">
             <span class="step-num" aria-hidden="true">5</span>
@@ -237,8 +237,9 @@
         <div class="express-request" id="express-solicitar">
           <div class="form-card reveal">
             <h3>Peça ajuda pelo formulário</h3>
-            <p class="form-intro">Preencha os campos e abrimos o seu aplicativo de e-mail com a mensagem pronta para a TITAN. Nada é enviado antes de você confirmar o envio por lá.</p>
+            <p class="form-intro">Preencha os campos e clique em enviar. O seu pedido chega direto à equipe da TITAN, e entramos em contato para verificar a disponibilidade.</p>
             <form id="form-express" novalidate>
+              <input type="text" name="_honey" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
               <div class="field">
                 <label for="ex-problema">Qual é o problema? <span class="req" aria-hidden="true">*</span></label>
                 <select id="ex-problema" required aria-describedby="erro-ex-problema">
@@ -275,7 +276,7 @@
                   <input id="ex-horario" type="text" placeholder="Ex.: manhã, depois das 18h">
                 </div>
               </div>
-              <a class="btn btn-primary btn-lg btn-block" id="ex-enviar" href="mailto:comercial@titangrouptech.com.br">PRECISO DE SUPORTE AGORA</a>
+              <button class="btn btn-primary btn-lg btn-block" id="ex-enviar" type="button">ENVIAR PEDIDO DE SUPORTE</button>
               <p class="form-status" id="ex-status" role="status"></p>
               <p class="form-legend"><span class="req">*</span> Campos obrigatórios. Para atendimento presencial, informe a cidade ou o bairro.</p>
               <div class="callout express-safe">
