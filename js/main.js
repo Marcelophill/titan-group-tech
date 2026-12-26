@@ -1,6 +1,6 @@
 /* ==========================================================
    TITAN GROUP TECH - Comportamento do site
-   Sem dependências externas, sem rastreamento, sem backend.
+   Sem dependências externas e sem backend. A medição de visitas é anônima (Cloudflare Web Analytics, no HTML).
    ========================================================== */
 (function () {
   'use strict';
