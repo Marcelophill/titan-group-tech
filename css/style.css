@@ -635,6 +635,7 @@ button.btn-card { font: inherit; font-weight: 700; cursor: pointer; border: 2px 
 @media (max-width: 900px) { .js .nav-list a[aria-current="page"] { color: var(--turq); } }
 
 /* Redes sociais no rodape */
-.footer-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0; }
-.footer-social a { color: var(--white); text-decoration: none; padding: 4px 2px; }
-.footer-social a:hover { color: var(--turq); text-decoration: underline; text-underline-offset: 4px; }
+.footer-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
+.footer-social a { display: inline-flex; align-items: center; gap: 8px; color: var(--white); text-decoration: none; padding: 8px 18px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; transition: border-color .2s, color .2s, background-color .2s; }
+.footer-social a:hover, .footer-social a:focus-visible { color: var(--turq); border-color: var(--turq); background-color: rgba(255, 255, 255, .06); }
+.footer-social .social-ico { flex: none; }
