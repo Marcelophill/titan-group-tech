@@ -208,8 +208,6 @@
     // Envio direto pelo serviço de formulários (FormSubmit), sem abrir o aplicativo de e-mail
     backend: function (data) {
       var btn = form.querySelector('button[type="submit"]');
-      var honey = form.querySelector('input[name="_honey"]');
-      if (honey && honey.value) { return; } // robô: ignora em silêncio
       setStatus('Enviando…', '');
       if (btn) { btn.disabled = true; }
       postJson({
@@ -225,7 +223,8 @@
       }).then(function () {
         setStatus('Mensagem enviada com sucesso! Responderemos pelo e-mail informado.', 'ok');
         form.reset();
-      }).catch(function () {
+      }).catch(function (err) {
+        if (window.console) { console.error('Envio do formulário falhou:', err); }
         setStatus('Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.', 'error');
       }).then(function () {
         if (btn) { btn.disabled = false; }
@@ -277,7 +276,12 @@
         fieldParts(firstInvalid).el.focus();
         return;
       }
-      (submitHandlers[CONFIG.form.mode] || submitHandlers.backend)(readData());
+      try {
+        (submitHandlers[CONFIG.form.mode] || submitHandlers.backend)(readData());
+      } catch (err) {
+        if (window.console) { console.error(err); }
+        setStatus('Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.', 'error');
+      }
     });
   }
 
@@ -394,8 +398,6 @@
         if (primeiro) { primeiro.focus(); }
         return;
       }
-      var honeyEx = exForm.querySelector('input[name="_honey"]');
-      if (honeyEx && honeyEx.value) { return; }
       exStatus.textContent = 'Enviando…';
       exStatus.className = 'form-status';
       exBtn.disabled = true;
@@ -414,7 +416,8 @@
         exStatus.className = 'form-status is-ok';
         exForm.reset();
         exAtualiza();
-      }).catch(function () {
+      }).catch(function (err) {
+        if (window.console) { console.error('Envio do pedido falhou:', err); }
         exStatus.textContent = 'Não foi possível enviar agora. Tente novamente ou escreva para ' + CONFIG.email + '.';
         exStatus.className = 'form-status is-error';
       }).then(function () {
